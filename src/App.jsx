@@ -1,10 +1,6 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Scissors,
-  ShoppingBag,
-  X,
-  Plus,
-  Minus,
   MapPin,
   Phone,
   Clock,
@@ -33,13 +29,6 @@ const TIME_SLOTS = [
   "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM",
   "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM",
   "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM",
-];
-
-const GIFT_CARDS = [
-  { id: "g25", name: "Gift Card", amount: 25 },
-  { id: "g50", name: "Gift Card", amount: 50 },
-  { id: "g100", name: "Gift Card", amount: 100 },
-  { id: "g150", name: "Gift Card", amount: 150 },
 ];
 
 const PRODUCTS = [
@@ -81,10 +70,7 @@ function currency(n) {
 }
 
 export default function App() {
-  const [cart, setCart] = useState([]);
-  const [cartOpen, setCartOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
-  const [shopTab, setShopTab] = useState("cards");
   const [booking, setBooking] = useState({
     service: null,
     stylist: STYLISTS[0],
@@ -94,7 +80,6 @@ export default function App() {
     phone: "",
   });
   const [confirmedTicket, setConfirmedTicket] = useState(null);
-  const [checkoutDone, setCheckoutDone] = useState(false);
   const [takenTimes, setTakenTimes] = useState([]);
   const [bookingError, setBookingError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -112,35 +97,6 @@ export default function App() {
       .then((data) => setTakenTimes(data.taken || []))
       .catch(() => setTakenTimes([])); // fails quietly on localhost / before first deploy
   }, [booking.date, booking.stylist]);
-
-  const cartCount = cart.reduce((sum, i) => sum + i.qty, 0);
-  const cartTotal = useMemo(
-    () => cart.reduce((sum, i) => sum + i.qty * i.price, 0),
-    [cart]
-  );
-
-  function addToCart(item) {
-    setCart((prev) => {
-      const existing = prev.find((i) => i.id === item.id);
-      if (existing) {
-        return prev.map((i) => (i.id === item.id ? { ...i, qty: i.qty + 1 } : i));
-      }
-      return [...prev, { ...item, qty: 1 }];
-    });
-    setCartOpen(true);
-  }
-
-  function changeQty(id, delta) {
-    setCart((prev) =>
-      prev
-        .map((i) => (i.id === id ? { ...i, qty: i.qty + delta } : i))
-        .filter((i) => i.qty > 0)
-    );
-  }
-
-  function removeItem(id) {
-    setCart((prev) => prev.filter((i) => i.id !== id));
-  }
 
   function encodeForm(data) {
     return Object.keys(data)
@@ -225,16 +181,6 @@ export default function App() {
     return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
-  function handleCheckout() {
-    setCheckoutDone(true);
-  }
-
-  function closeCheckout() {
-    setCheckoutDone(false);
-    setCart([]);
-    setCartOpen(false);
-  }
-
   const scrollTo = (id) => {
     setNavOpen(false);
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -270,22 +216,6 @@ export default function App() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <button
-              onClick={() => setCartOpen(true)}
-              className="relative flex items-center gap-2 px-3 py-2 rounded-sm"
-              style={{ background: "#7A1F2B" }}
-            >
-              <ShoppingBag size={16} color="#fff" />
-              <span className="fch-mono text-xs text-white">{currency(cartTotal)}</span>
-              {cartCount > 0 && (
-                <span
-                  className="fch-mono absolute -top-2 -right-2 text-[10px] w-5 h-5 rounded-full flex items-center justify-center text-white"
-                  style={{ background: "#C08A2E" }}
-                >
-                  {cartCount}
-                </span>
-              )}
-            </button>
             <button className="md:hidden text-white" onClick={() => setNavOpen((v) => !v)}>
               <MenuIcon size={22} />
             </button>
@@ -302,10 +232,10 @@ export default function App() {
       </header>
 
       {/* ---------------- HERO ---------------- */}
-      <section className="max-w-6xl mx-auto px-5 pt-14 pb-16 grid md:grid-cols-5 gap-8 items-end">
-        <div className="md:col-span-3">
+      <section className="max-w-6xl mx-auto px-5 pt-14 pb-16">
+        <div className="max-w-2xl">
           <div className="fch-mono text-xs tracking-widest mb-3" style={{ color: "#7A1F2B" }}>
-            TAKE A NUMBER, TAKE YOUR SEAT
+            WALK-INS WELCOME
           </div>
           <h1
             className="fch-display leading-[0.9]"
@@ -334,29 +264,8 @@ export default function App() {
               className="fch-body text-sm font-semibold px-6 py-3 border"
               style={{ borderColor: "#1B1B1D" }}
             >
-              Shop Gift Cards
+              See Products
             </button>
-          </div>
-        </div>
-        <div className="md:col-span-2 relative">
-          <div
-            className="relative p-5 fch-mono text-sm"
-            style={{ background: "#1B1B1D", color: "#F7F3EC", clipPath: "polygon(0 0,100% 0,100% 92%,92% 100%,0 100%)" }}
-          >
-            <div className="flex justify-between border-b pb-2 mb-2" style={{ borderColor: "#4A4A52" }}>
-              <span>NOW SERVING</span>
-              <span style={{ color: "#C08A2E" }}>#047</span>
-            </div>
-            <div className="flex justify-between text-xs" style={{ color: "#a9a49a" }}>
-              <span>YOUR NUMBER (WALK-IN)</span>
-              <span>~15 MIN WAIT</span>
-            </div>
-            <div className="fch-display mt-1" style={{ fontSize: "3rem", fontWeight: 900 }}>
-              #052
-            </div>
-            <div className="text-xs mt-2" style={{ color: "#a9a49a" }}>
-              Prefer certainty? Book a time slot below and skip the ticket entirely.
-            </div>
           </div>
         </div>
       </section>
@@ -556,73 +465,27 @@ export default function App() {
 
       {/* ---------------- SHOP ---------------- */}
       <section id="shop" className="max-w-6xl mx-auto px-5 py-16">
-        <SectionHeading eyebrow="GIFT CARDS & PRODUCTS" title="Shop" />
-        <div className="flex gap-2 mt-6 mb-8">
-          <button
-            onClick={() => setShopTab("cards")}
-            className="fch-mono text-xs px-4 py-2"
-            style={{
-              background: shopTab === "cards" ? "#1B1B1D" : "transparent",
-              color: shopTab === "cards" ? "#fff" : "#1B1B1D",
-              border: "1px solid #1B1B1D",
-            }}
-          >
-            GIFT CARDS
-          </button>
-          <button
-            onClick={() => setShopTab("products")}
-            className="fch-mono text-xs px-4 py-2"
-            style={{
-              background: shopTab === "products" ? "#1B1B1D" : "transparent",
-              color: shopTab === "products" ? "#fff" : "#1B1B1D",
-              border: "1px solid #1B1B1D",
-            }}
-          >
-            PRODUCTS
-          </button>
+        <SectionHeading eyebrow="TAKE HOME" title="Products" />
+        <p className="fch-body text-sm mt-3 max-w-md" style={{ color: "#4A4A52" }}>
+          Available to purchase in-store at checkout — ask your stylist to add any of these to your visit.
+        </p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-5 mt-8">
+          {PRODUCTS.map((p) => (
+            <div key={p.id} className="p-5 flex flex-col justify-between border" style={{ borderColor: "#1B1B1D" }}>
+              <div>
+                <div className="fch-display text-lg" style={{ fontWeight: 700 }}>{p.name}</div>
+                <div className="fch-body text-xs mt-1" style={{ color: "#4A4A52" }}>{p.blurb}</div>
+                <div className="fch-mono text-sm mt-3 font-semibold">{currency(p.price)}</div>
+              </div>
+              <div
+                className="fch-mono text-[10px] font-semibold mt-5 py-2 text-center"
+                style={{ background: "#F7F3EC", color: "#7A1F2B", border: "1px solid #7A1F2B" }}
+              >
+                IN-STORE ONLY
+              </div>
+            </div>
+          ))}
         </div>
-
-        {shopTab === "cards" ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-            {GIFT_CARDS.map((g) => (
-              <div key={g.id} className="p-5 flex flex-col justify-between" style={{ background: "#7A1F2B", color: "#fff" }}>
-                <div>
-                  <Scissors size={18} color="#C08A2E" />
-                  <div className="fch-display mt-3" style={{ fontSize: "2rem", fontWeight: 900 }}>
-                    ${g.amount}
-                  </div>
-                  <div className="fch-mono text-xs" style={{ color: "#e6c9a8" }}>GIFT CARD</div>
-                </div>
-                <button
-                  onClick={() => addToCart({ id: g.id, name: `$${g.amount} Gift Card`, price: g.amount })}
-                  className="fch-body text-xs font-semibold mt-5 py-2"
-                  style={{ background: "#C08A2E", color: "#1B1B1D" }}
-                >
-                  Add to Cart
-                </button>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-            {PRODUCTS.map((p) => (
-              <div key={p.id} className="p-5 flex flex-col justify-between border" style={{ borderColor: "#1B1B1D" }}>
-                <div>
-                  <div className="fch-display text-lg" style={{ fontWeight: 700 }}>{p.name}</div>
-                  <div className="fch-body text-xs mt-1" style={{ color: "#4A4A52" }}>{p.blurb}</div>
-                  <div className="fch-mono text-sm mt-3 font-semibold">{currency(p.price)}</div>
-                </div>
-                <button
-                  onClick={() => addToCart({ id: p.id, name: p.name, price: p.price })}
-                  className="fch-body text-xs font-semibold mt-5 py-2 text-white"
-                  style={{ background: "#1B1B1D" }}
-                >
-                  Add to Cart
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
       </section>
 
       {/* ---------------- VISIT / LOCATION ---------------- */}
@@ -676,83 +539,6 @@ export default function App() {
         </div>
       </footer>
 
-      {/* ---------------- CART DRAWER ---------------- */}
-      {cartOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setCartOpen(false)} />
-          <div className="relative w-full max-w-sm h-full flex flex-col" style={{ background: "#F7F3EC" }}>
-            <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: "#d8d2c4" }}>
-              <span className="fch-display text-lg" style={{ fontWeight: 700 }}>Your Cart</span>
-              <button onClick={() => setCartOpen(false)}><X size={20} /></button>
-            </div>
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
-              {cart.length === 0 && (
-                <p className="fch-body text-sm" style={{ color: "#8a8578" }}>Nothing in here yet.</p>
-              )}
-              {cart.map((item) => (
-                <div key={item.id} className="flex items-center justify-between">
-                  <div>
-                    <div className="fch-body text-sm font-medium">{item.name}</div>
-                    <div className="fch-mono text-xs" style={{ color: "#8a8578" }}>{currency(item.price)} each</div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button onClick={() => changeQty(item.id, -1)} className="p-1 border" style={{ borderColor: "#1B1B1D" }}>
-                      <Minus size={12} />
-                    </button>
-                    <span className="fch-mono text-sm w-4 text-center">{item.qty}</span>
-                    <button onClick={() => changeQty(item.id, 1)} className="p-1 border" style={{ borderColor: "#1B1B1D" }}>
-                      <Plus size={12} />
-                    </button>
-                    <button onClick={() => removeItem(item.id)} className="ml-1" style={{ color: "#7A1F2B" }}>
-                      <X size={14} />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="px-5 py-4 border-t" style={{ borderColor: "#d8d2c4" }}>
-              <div className="flex justify-between fch-mono text-sm mb-3">
-                <span>SUBTOTAL</span>
-                <span className="font-semibold">{currency(cartTotal)}</span>
-              </div>
-              <button
-                disabled={cart.length === 0}
-                onClick={handleCheckout}
-                className="w-full fch-body font-semibold text-sm py-3 text-white disabled:opacity-40"
-                style={{ background: "#7A1F2B" }}
-              >
-                Checkout
-              </button>
-              <p className="fch-mono text-[10px] mt-2" style={{ color: "#8a8578" }}>
-                Demo checkout — connect a real payment processor (e.g. Stripe) to accept live payments.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ---------------- CHECKOUT CONFIRMATION ---------------- */}
-      {checkoutDone && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-5">
-          <div className="absolute inset-0 bg-black/50" onClick={closeCheckout} />
-          <div className="relative max-w-sm w-full p-6" style={{ background: "#F7F3EC" }}>
-            <div className="flex items-center gap-2 mb-3" style={{ color: "#7A1F2B" }}>
-              <Check size={20} /> <span className="fch-body font-semibold">Order placed (demo)</span>
-            </div>
-            <p className="fch-body text-sm" style={{ color: "#4A4A52" }}>
-              Total charged: <span className="fch-mono font-semibold">{currency(cartTotal)}</span>. No real payment
-              was processed — this confirms the cart flow works end to end.
-            </p>
-            <button
-              onClick={closeCheckout}
-              className="mt-5 w-full fch-body font-semibold text-sm py-3 text-white"
-              style={{ background: "#1B1B1D" }}
-            >
-              Done
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
